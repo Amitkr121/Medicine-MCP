@@ -8,11 +8,9 @@ import ai.learn.mcp.dto.StockInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -23,7 +21,12 @@ public class MedicalStoreTools {
     private final MedicineRepository medicineRepository;
 
     @McpTool(name = "getMedicineInfo", description = "Search medicine by name. Returns the medicine plus cheaper " +
-            "alternatives with the same generic name. If not found, retry with the generic name.")
+            "alternatives with the same generic name. If not found, retry with the generic name.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true
+            ))
     public MedicineSearchResult searchMedicines(
             @McpToolParam(description = "Medicine name to search, like 'Sumo' or 'isozip 20'") String name) {
 
@@ -92,8 +95,14 @@ public class MedicalStoreTools {
 
     @McpTool(name = "checkMedicineStock", description =
             "Look for stock info by requested name. Return medicine stock details for exact requested name "
-                    + "like how many in stock along with name and prescription Type")
-    public StockInfo checkStock(@McpToolParam(description = "Medicine name to search, like 'Sumo' or 'isozip 20'") String name) {
+                    + "like how many in stock along with name and prescription Type",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true
+            ))
+    public StockInfo checkStock(
+            @McpToolParam(description = "Medicine name to search, like 'Sumo' or 'isozip 20'") String name) {
 
         return medicineRepository.findByNameContainingIgnoreCase(name)
                 .stream()
@@ -105,8 +114,14 @@ public class MedicalStoreTools {
 
     @McpTool(name = "listMedicineByManufacturer", description =
             "Look for medicine for requested manufactured name. Return medicine info for requested manufacturer "
-                    + "like how many in stock along with name and prescription Type")
-    public List<MedicineInfo> listByManufacturer(@McpToolParam(description = "Manufacturer name to look, like 'GSK' or 'Abbott'") String manufacturer) {
+                    + "like how many in stock along with name and prescription Type",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true
+            ))
+    public List<MedicineInfo> listByManufacturer(
+            @McpToolParam(description = "Manufacturer name to look, like 'GSK' or 'Abbott'") String manufacturer) {
 
         return medicineRepository.findByManufacturerContainingIgnoreCase(manufacturer)
                 .stream()
