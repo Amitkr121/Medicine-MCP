@@ -35,7 +35,6 @@ public class MedicalStoreTools {
 
         if (CollectionUtils.isEmpty(direct) && CollectionUtils.isEmpty(byGeneric)) {
             return new MedicineSearchResult(
-                    "not_found",
                     "'" + name + "' not in store.",
                     null,
                     List.of(),
@@ -85,7 +84,6 @@ public class MedicalStoreTools {
         }
 
         return new MedicineSearchResult(
-                "Found",
                 "Medicine info for" + "'" + name + "' not in store.",
                 best != null ? toInfo(best) : null,
                 alternatives,
