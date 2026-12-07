@@ -13,6 +13,7 @@ import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +48,7 @@ public class MedicalStoreTools {
         Medicine best;
         List<MedicineInfo> alternatives;
         String hint = "";
+        String message = "";
 
 // Combined pool: all candidates
         var all = new ArrayList<>(direct);
@@ -73,18 +75,24 @@ public class MedicalStoreTools {
                     .limit(3)
                     .map(this::toInfo)
                     .toList();
+            message = "Found " + best.getName() + " (₹" + best.getPrice() + ")";
+            if (!alternatives.isEmpty()) {
+                message += " with " + alternatives.size() + " cheaper alternative(s)";
+            }
         } else {
             best = null;
-            hint = "No exact brand match. These share the same generic name:";
             alternatives = all.stream()
                     .sorted(Comparator.comparingDouble(Medicine::getPrice))
                     .limit(3)
                     .map(this::toInfo)
                     .toList();
+            message = "No exact brand match for '" + name + "'. Found "
+                    + alternatives.size() + " medicine(s) with the same generic name.";
+            hint = "Verify with the user whether these are what they need.";
         }
 
         return new MedicineSearchResult(
-                "Medicine info for" + "'" + name + "' not in store.",
+                message,
                 best != null ? toInfo(best) : null,
                 alternatives,
                 hint
