@@ -1,7 +1,0 @@
-ai\learn\mcp\database\entity\Medicine.class
-ai\learn\mcp\dto\StockInfo.class
-ai\learn\mcp\database\repo\MedicineRepository.class
-ai\learn\mcp\dto\MedicineInfo.class
-ai\learn\mcp\McpMedicalStoreApplication.class
-ai\learn\mcp\tool\MedicalStoreTools.class
-ai\learn\mcp\dto\MedicineSearchResult.class
